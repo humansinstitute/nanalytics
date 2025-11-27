@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContextVM Analytics - Example Usage</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    code {
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    h2 {
+      margin-top: 40px;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 10px;
+    }
+    .note {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 12px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>ContextVM Analytics Tracker</h1>
+  <p>Simple, privacy-friendly website analytics powered by ContextVM.</p>
+
+  <h2>Method 1: Automatic Tracking (Simplest)</h2>
+  <p>Add a single script tag with data attributes:</p>
+  <pre><code>&lt;!-- Replace YOUR-SITE-UUID with your actual site UUID --&gt;
+&lt;script src="https://your-analytics-domain.com/scripts/registervisit.js"
+        data-site-uuid="YOUR-SITE-UUID"
+        data-tracker-url="https://your-analytics-domain.com"
+        data-debug="true"&gt;
+&lt;/script&gt;</code></pre>
+
+  <div class="note">
+    <strong>Note:</strong> The script will automatically track the page visit when loaded.
+    Set <code>data-debug="true"</code> to see console logs during development.
+    No dependencies required - pure JavaScript!
+  </div>
+
+  <h2>Method 2: Manual Tracking (More Control)</h2>
+  <p>Load the script and call the tracking function manually:</p>
+  <pre><code>&lt;script src="https://your-analytics-domain.com/scripts/registervisit.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // Track page visit manually
+  ContextVMAnalytics.track({
+    siteUuid: 'YOUR-SITE-UUID',
+    trackerUrl: 'https://your-analytics-domain.com',
+    debug: true
+  });
+&lt;/script&gt;</code></pre>
+
+  <h2>Method 3: Same-Origin Tracking</h2>
+  <p>If the script is hosted on the same domain as your analytics server:</p>
+  <pre><code>&lt;script src="/scripts/registervisit.js"
+        data-site-uuid="YOUR-SITE-UUID"
+        data-debug="true"&gt;
+&lt;/script&gt;</code></pre>
+  <p>The <code>trackerUrl</code> defaults to same origin, so you can omit it!</p>
+
+  <h2>What Gets Tracked?</h2>
+  <ul>
+    <li><strong>Page Path:</strong> Current URL path and query string</li>
+    <li><strong>Device Type:</strong> Automatically detected (desktop/mobile/tablet)</li>
+    <li><strong>User Agent:</strong> Browser and OS information</li>
+  </ul>
+
+  <h2>Privacy Features</h2>
+  <ul>
+    <li>No cookies or persistent storage</li>
+    <li>No personal data collection</li>
+    <li>Generates a new anonymous key per visit</li>
+    <li>Data sent via encrypted Nostr relays</li>
+  </ul>
+
+  <h2>Getting Your Site UUID</h2>
+  <ol>
+    <li>Visit your analytics dashboard</li>
+    <li>Register a new site or select an existing one</li>
+    <li>Copy the UUID from the site card</li>
+    <li>Paste it into your script configuration</li>
+  </ol>
+
+  <hr>
+
+  <p style="text-align: center; color: #666;">
+    Powered by <a href="https://contextvm.org">ContextVM</a>
+  </p>
+
+  <!-- Example: This page is tracking itself! -->
+  <!-- Uncomment and replace YOUR-SITE-UUID to test -->
+  <!--
+  <script src="./registervisit.js"
+          data-site-uuid="YOUR-SITE-UUID"
+          data-tracker-url="http://localhost:5555"
+          data-debug="true">
+  </script>
+  -->
+</body>
+</html>

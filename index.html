@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nanalytics</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/icon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/public/icons/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .response {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f5f5f5;
+      border-radius: 4px;
+      word-wrap: break-word;
+    }
+    .error {
+      background: #fee;
+      color: #c00;
+    }
+    .sites-list {
+      margin-top: 15px;
+    }
+    .site-item {
+      padding: 10px;
+      margin: 10px 0;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .site-item h3 {
+      margin: 0 0 5px 0;
+    }
+    .site-item p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #666;
+    }
+    section {
+      margin-bottom: 30px;
+    }
+    .button-group {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .test-visit-btn, .get-stats-btn {
+      background: #28a745;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .test-visit-btn:hover {
+      background: #218838;
+    }
+    .get-stats-btn {
+      background: #007bff;
+    }
+    .get-stats-btn:hover {
+      background: #0056b3;
+    }
+    .test-visit-btn:disabled, .get-stats-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .stats-container {
+      margin-top: 15px;
+    }
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .stats-table th {
+      background: #f8f9fa;
+      padding: 8px;
+      text-align: left;
+      border-bottom: 2px solid #dee2e6;
+      font-weight: 600;
+    }
+    .stats-table td {
+      padding: 8px;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .stats-table tr:last-child td {
+      border-bottom: none;
+    }
+    .stats-table tr:hover {
+      background: #f8f9fa;
+    }
+    .stats-summary {
+      background: #e7f3ff;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .page-breakdown {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      background: #f8f9fa;
+    }
+    .page-breakdown summary {
+      cursor: pointer;
+      padding: 5px;
+      user-select: none;
+    }
+    .page-breakdown summary:hover {
+      background: #e9ecef;
+      border-radius: 4px;
+    }
+    .page-breakdown[open] summary {
+      margin-bottom: 10px;
+    }
+    h4 {
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: #495057;
+    }
+  </style>
+</head>
+<body>
+  <h1>Nanalytics</h1>
+
+  <section>
+    <h2>Register New Site</h2>
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="site">Site</label>
+        <input type="text" id="site" name="site" required />
+      </div>
+      <button type="submit" id="submitBtn">Register</button>
+    </form>
+    <div id="response"></div>
+  </section>
+
+  <section style="margin-top: 40px;">
+    <h2>My Sites</h2>
+    <button id="refreshBtn">Refresh Sites</button>
+    <div id="sitesList"></div>
+  </section>
+
+  <script type="module" src="./frontend.tsx"></script>
+</body>
+</html>

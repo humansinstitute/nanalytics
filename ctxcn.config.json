@@ -1,0 +1,9 @@
+{
+  "source": "ctxcn",
+  "relays": [
+    "wss://relay.contextvm.org"
+  ],
+  "addedClients": [
+    "d8a066f85d621d634e24ee0bf741e27b6436af28782195de8aa90972e310e937"
+  ]
+}
