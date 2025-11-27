@@ -188,13 +188,7 @@ async function handleGetStats(event: Event) {
   }
 
   try {
-    const response = await fetch('/api/stats', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ siteUuid }),
-    });
+    const response = await fetch(`/api/stats/${siteUuid}`);
 
     const data = await response.json();
 
