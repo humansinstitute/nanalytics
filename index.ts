@@ -1,6 +1,7 @@
 import { AnalyticsCvmServerClient } from "./ctxcn/AnalyticsCvmServerClient";
 import { nip19 } from "nostr-tools";
 import { randomUUID } from "crypto";
+import indexHtml from "./index.html";
 
 // Private key for signing (required)
 const privateKeyHex = process.env.PRIV_HEX;
@@ -28,7 +29,6 @@ console.log("Analytics client ready!");
 
 const port = process.env.PORT || 3000;
 
-const indexFile = Bun.file("./index.html");
 const manifestFile = Bun.file("./manifest.webmanifest");
 const faviconFile = Bun.file("./public/favicon.ico");
 const iconRoot = "./public/icons";
@@ -36,8 +36,7 @@ const iconRoot = "./public/icons";
 Bun.serve({
   port,
   routes: {
-    "/": async () =>
-      new Response(indexFile, { headers: { "Content-Type": "text/html" } }),
+    "/": indexHtml,
     "/manifest.webmanifest": async () =>
       new Response(manifestFile, {
         headers: { "Content-Type": "application/manifest+json" },
