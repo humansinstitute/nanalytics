@@ -6,6 +6,15 @@ To install dependencies:
 bun install
 ```
 
+Create a `.env` file:
+
+```bash
+cp .env.example .env
+# then fill in:
+# PRIV_HEX=<private key hex>
+# CVM_PUBKEY=<cvm server pubkey>
+```
+
 To run:
 
 ```bash

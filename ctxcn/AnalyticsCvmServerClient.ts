@@ -7,6 +7,14 @@ import {
   ApplesauceRelayPool,
 } from "@contextvm/sdk";
 
+const configuredServerPubkey =
+  process.env.CVM_PUBKEY ||
+  process.env.CVM_SERVER_PUBKEY;
+
+if (!configuredServerPubkey) {
+  throw new Error("CVM_PUBKEY environment variable is required to connect to the CVM server");
+}
+
 export interface RegisterSiteInput {
   /**
    * Unique site UUID (provided by the website)
@@ -75,6 +83,40 @@ export interface GetSiteStatsOutput {
   [k: string]: unknown;
 }
 
+export interface DeleteSiteInput {
+  /**
+   * Site UUID
+   */
+  siteUuid: string;
+}
+
+export interface DeleteSiteOutput {
+  [k: string]: unknown;
+}
+
+export interface UpdateSiteInput {
+  /**
+   * Site UUID (min 8 chars)
+   */
+  siteUuid: string;
+  /**
+   * New site name. Pass null to clear. Omit to leave unchanged.
+   */
+  name?: string | null;
+}
+
+export interface UpdateSiteOutput {
+  id: number;
+  site_uuid: string;
+  name: string;
+  owner_npub: string;
+  owner_signature: string | null;
+  secret_token: string;
+  created_at: string;
+  updated_at: string;
+  [k: string]: unknown;
+}
+
 export type HealthInput = Record<string, unknown>;
 
 export interface HealthOutput {
@@ -86,11 +128,13 @@ export type AnalyticsCvmServer = {
   RecordVisit: (siteUuid: string, pagePath?: string, deviceType?: string, userAgent?: string) => Promise<RecordVisitOutput>;
   ListSitesForNpub: (npub: string) => Promise<ListSitesForNpubOutput>;
   GetSiteStats: (siteUuid: string, npub: string) => Promise<GetSiteStatsOutput>;
+  DeleteSite: (siteUuid: string) => Promise<DeleteSiteOutput>;
+  UpdateSite: (siteUuid: string, name?: string | null) => Promise<UpdateSiteOutput>;
   Health: (args: HealthInput) => Promise<HealthOutput>;
 };
 
 export class AnalyticsCvmServerClient implements AnalyticsCvmServer {
-  static readonly SERVER_PUBKEY = "d8a066f85d621d634e24ee0bf741e27b6436af28782195de8aa90972e310e937";
+  static readonly SERVER_PUBKEY = configuredServerPubkey;
   static readonly DEFAULT_RELAYS = ["wss://relay.contextvm.org"];
   private client: Client;
   private transport: Transport;
@@ -114,7 +158,7 @@ export class AnalyticsCvmServerClient implements AnalyticsCvmServer {
       relays = AnalyticsCvmServerClient.DEFAULT_RELAYS,
       signer = new PrivateKeySigner(resolvedPrivateKey),
       relayHandler = new ApplesauceRelayPool(relays),
- 			serverPubkey,
+      serverPubkey,
       isStateless = true,
       ...rest
     } = options;
@@ -229,6 +273,34 @@ export class AnalyticsCvmServerClient implements AnalyticsCvmServer {
     siteUuid: string, npub: string
   ): Promise<GetSiteStatsOutput> {
     return this.call("get_site_stats", { siteUuid, npub });
+  }
+
+    /**
+   * Remove a site and all visit data (must be called by the owning npub)
+   * @param {string} siteUuid Site UUID
+   * @returns {Promise<DeleteSiteOutput>} The result of the delete_site operation
+   */
+  async DeleteSite(
+    siteUuid: string
+  ): Promise<DeleteSiteOutput> {
+    return this.call("delete_site", { siteUuid });
+  }
+
+    /**
+   * Update site details (must be called by the owning npub)
+   * @param {string} siteUuid Site UUID (min 8 chars)
+   * @param {string | null} name [optional] New site name. Pass null to clear. Omit to leave unchanged.
+   * @returns {Promise<UpdateSiteOutput>} The updated site record
+   */
+  async UpdateSite(
+    siteUuid: string,
+    name?: string | null
+  ): Promise<UpdateSiteOutput> {
+    const args: Record<string, unknown> = { siteUuid };
+    if (name !== undefined) {
+      args.name = name;
+    }
+    return this.call("update_site", args);
   }
 
     /**

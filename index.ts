@@ -9,6 +9,11 @@ if (!privateKeyHex) {
   throw new Error("PRIV_HEX environment variable is required");
 }
 
+const cvmServerPubkey = process.env.CVM_PUBKEY || process.env.CVM_SERVER_PUBKEY;
+if (!cvmServerPubkey) {
+  throw new Error("CVM_PUBKEY environment variable is required");
+}
+
 // Get public key from private key (using nostr-tools)
 const { getPublicKey } = await import("nostr-tools");
 const publicKeyHex = getPublicKey(privateKeyHex);
@@ -20,6 +25,7 @@ console.log(`Server starting with npub: ${ownerNpub}`);
 const analyticsClient = new AnalyticsCvmServerClient({
   privateKey: privateKeyHex,
   isStateless: false,
+  serverPubkey: cvmServerPubkey,
 });
 
 // Wait for client to be ready before starting server
@@ -90,6 +96,14 @@ Bun.serve({
             { status: 500 }
           );
         }
+      },
+    },
+    "/api/config": {
+      GET: async () => {
+        return Response.json({
+          cvmPubkey: cvmServerPubkey,
+          ownerNpub,
+        });
       },
     },
     "/api/sites": {
@@ -190,6 +204,79 @@ Bun.serve({
           });
         } catch (error) {
           console.error("Get stats error:", error);
+          return Response.json(
+            {
+              error:
+                error instanceof Error ? error.message : "Unknown error occurred",
+            },
+            { status: 500 }
+          );
+        }
+      },
+    },
+    "/api/update-site/:siteUuid": {
+      PATCH: async (req) => {
+        try {
+          const siteUuid = req.params.siteUuid;
+          const body = await req.json();
+          const { name } = body;
+
+          if (!siteUuid) {
+            return Response.json(
+              { error: "siteUuid is required" },
+              { status: 400 }
+            );
+          }
+
+          console.log(`Updating site: ${siteUuid}, name: ${name}`);
+
+          // Update the site
+          const result = await analyticsClient.UpdateSite(siteUuid, name);
+
+          console.log("UpdateSite result:", result);
+
+          return Response.json({
+            success: true,
+            site: result,
+          });
+        } catch (error) {
+          console.error("Update site error:", error);
+          return Response.json(
+            {
+              error:
+                error instanceof Error ? error.message : "Unknown error occurred",
+            },
+            { status: 500 }
+          );
+        }
+      },
+    },
+    "/api/delete-site/:siteUuid": {
+      DELETE: async (req) => {
+        try {
+          const siteUuid = req.params.siteUuid;
+
+          if (!siteUuid) {
+            return Response.json(
+              { error: "siteUuid is required" },
+              { status: 400 }
+            );
+          }
+
+          console.log(`Deleting site: ${siteUuid}`);
+
+          // Delete the site
+          const result = await analyticsClient.DeleteSite(siteUuid);
+
+          console.log("DeleteSite result:", result);
+
+          return Response.json({
+            success: true,
+            siteUuid,
+            result,
+          });
+        } catch (error) {
+          console.error("Delete site error:", error);
           return Response.json(
             {
               error:
